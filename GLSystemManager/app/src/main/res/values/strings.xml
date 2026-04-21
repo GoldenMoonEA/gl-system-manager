@@ -70,6 +70,13 @@
     <string name="footer_uptime">Çalışma: %s</string>
     <string name="footer_battery">%d%%</string>
 
+    <!-- Log Viewer (Phase 7) -->
+    <string name="log_viewer_title">İşlem Geçmişi</string>
+    <string name="log_filter_all">Tümü</string>
+    <string name="log_clear">Temizle</string>
+    <string name="log_empty">Kayıt yok</string>
+    <string name="log_count">%1$d / %2$d kayıt</string>
+
     <!-- Error messages -->
     <string name="error_permission_denied">İzin reddedildi. Root erişimi gerekli.</string>
     <string name="error_command_not_found">Komut bulunamadı.</string>

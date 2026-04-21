@@ -19,9 +19,11 @@ android {
     buildTypes {
         debug {
             debuggable true
+            minifyEnabled false
         }
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -87,4 +89,7 @@ dependencies {
 
     // WorkManager
     implementation 'androidx.work:work-runtime-ktx:2.9.0'
+
+    // LeakCanary — debug only, zero release overhead
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
 }

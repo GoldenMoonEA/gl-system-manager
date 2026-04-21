@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.globelink.sysmanager.GlApplication
+import com.globelink.sysmanager.data.local.ActionType
 import com.globelink.sysmanager.data.repository.BatteryRepository
 import com.globelink.sysmanager.data.repository.NetworkRepository
 import com.globelink.sysmanager.data.repository.SystemRepository
@@ -22,6 +24,7 @@ import com.globelink.sysmanager.domain.model.TempLevel
 import com.globelink.sysmanager.domain.model.tempLevel
 import com.globelink.sysmanager.ui.components.GlButtonState
 import com.globelink.sysmanager.ui.dialogs.OptimizeProgress
+import com.globelink.sysmanager.util.ActionLogger
 import com.globelink.sysmanager.util.FormatUtil
 import com.globelink.sysmanager.util.RootDetector
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +93,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var isRooted = false
         private set
 
+    private val actionLogger: ActionLogger = (app as GlApplication).actionLogger
+
     private val thermalBuffer = ArrayDeque<Float>(60)
 
     init {
@@ -147,8 +152,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 progressVisible = true, progressMessage = "RAM temizleniyor…", progressSuccess = false
             )
             val result = repository.cleanRam(isRooted)
-            val newState = if (result.success) ButtonUiState(GlButtonState.Success,
-                if (result.freedMb > 0) "${result.freedMb} MB temizlendi" else "Temizlendi")
+            val details = if (result.freedMb > 0) "${result.freedMb} MB temizlendi" else "Temizlendi"
+            if (result.success) actionLogger.logSuccess(ActionType.RAM_CLEAN, details, isRooted)
+            else actionLogger.logFailure(ActionType.RAM_CLEAN, translateError(result.error), isRooted)
+            val newState = if (result.success) ButtonUiState(GlButtonState.Success, details)
             else ButtonUiState(GlButtonState.Error, translateError(result.error))
             _state.value = _state.value.copy(
                 ramClean = newState, progressVisible = true,
@@ -167,8 +174,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 progressVisible = true, progressMessage = "Cache temizleniyor…"
             )
             val result = repository.cleanCache(isRooted)
-            val newState = if (result.success) ButtonUiState(GlButtonState.Success,
-                if (result.freedMb > 0) FormatUtil.formatMb(result.freedMb) + " temizlendi" else "Temizlendi")
+            val details = if (result.freedMb > 0) FormatUtil.formatMb(result.freedMb) + " temizlendi" else "Temizlendi"
+            if (result.success) actionLogger.logSuccess(ActionType.CACHE_CLEAN, details, isRooted)
+            else actionLogger.logFailure(ActionType.CACHE_CLEAN, translateError(result.error), isRooted)
+            val newState = if (result.success) ButtonUiState(GlButtonState.Success, details)
             else ButtonUiState(GlButtonState.Error, translateError(result.error))
             _state.value = _state.value.copy(
                 cacheClean = newState, progressVisible = true,
@@ -189,7 +198,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 restart = ButtonUiState(GlButtonState.Loading),
                 progressVisible = true, progressMessage = "Yeniden başlatılıyor…"
             )
-            repository.reboot(isRooted)
+            val rebootResult = repository.reboot(isRooted)
+            if (rebootResult.success) actionLogger.logSuccess(ActionType.REBOOT, "Yeniden başlatma komutu gönderildi", isRooted)
+            else actionLogger.logFailure(ActionType.REBOOT, "Root erişimi gerekli", isRooted)
             delay(3000)
             _state.value = _state.value.copy(
                 restart = ButtonUiState(GlButtonState.Error, "Root erişimi gerekli"), progressVisible = false
@@ -308,6 +319,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 appsKilled = appsKilled,
                 fstrimDone = fstrimDone,
                 durationMs = duration
+            )
+            actionLogger.logSuccess(
+                ActionType.ONE_CLICK,
+                "+${ramFreed}MB RAM, ${cacheResult.freedMb}MB cache, $appsKilled uygulama kapatıldı",
+                isRooted
             )
             _state.value = _state.value.copy(
                 oneClick = ButtonUiState(GlButtonState.Success, "+${ramFreed}MB boşaltıldı"),

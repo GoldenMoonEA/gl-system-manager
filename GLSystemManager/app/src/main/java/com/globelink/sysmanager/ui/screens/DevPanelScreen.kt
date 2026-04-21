@@ -59,6 +59,7 @@ import com.globelink.sysmanager.ui.theme.GlWarning
 import com.globelink.sysmanager.ui.theme.InterFamily
 import com.globelink.sysmanager.ui.theme.JetBrainsMonoFamily
 import com.globelink.sysmanager.ui.theme.MontserratFamily
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 private val TerminalBg = Color(0xFF050505)
 
@@ -113,6 +114,7 @@ fun DevPanelScreen(
                     DevTab.CPU_GOVERNOR -> "CPU"
                     DevTab.SYSTEM_DUMP -> "Dump"
                     DevTab.KERNEL_INFO -> "Kernel"
+                    DevTab.ACTION_LOG -> "İşlem Log"
                 }
                 DevTabButton(
                     label = label,
@@ -134,6 +136,10 @@ fun DevPanelScreen(
                 DevTab.CPU_GOVERNOR -> CpuGovernorTab(state, viewModel)
                 DevTab.SYSTEM_DUMP -> SystemDumpTab(state, viewModel)
                 DevTab.KERNEL_INFO -> KernelInfoTab(state)
+                DevTab.ACTION_LOG -> {
+                    val logVm: LogViewerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+                    LogViewerScreen(viewModel = logVm, onClose = { viewModel.selectTab(DevTab.TERMINAL) })
+                }
             }
         }
     }

@@ -20,7 +20,7 @@ import timber.log.Timber
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
-enum class DevTab { TERMINAL, LOGCAT, BUILD_PROP, CPU_GOVERNOR, SYSTEM_DUMP, KERNEL_INFO }
+enum class DevTab { TERMINAL, LOGCAT, BUILD_PROP, CPU_GOVERNOR, SYSTEM_DUMP, KERNEL_INFO, ACTION_LOG }
 enum class LogcatLevel(val tag: String) {
     ALL("*:V"), DEBUG("*:D"), INFO("*:I"), WARN("*:W"), ERROR("*:E")
 }
