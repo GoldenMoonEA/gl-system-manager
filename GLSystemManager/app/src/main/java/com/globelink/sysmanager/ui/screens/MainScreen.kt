@@ -7,17 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Thermostat
-import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,9 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.globelink.sysmanager.domain.model.tempLevel
 import com.globelink.sysmanager.ui.components.GlButton
-import com.globelink.sysmanager.ui.components.GlButtonState
 import com.globelink.sysmanager.ui.components.GlFooter
 import com.globelink.sysmanager.ui.components.GlHeader
 import com.globelink.sysmanager.ui.components.GlProgressBar
@@ -40,6 +43,9 @@ import com.globelink.sysmanager.ui.dialogs.PowerAction
 import com.globelink.sysmanager.ui.dialogs.PowerMenuDialog
 import com.globelink.sysmanager.ui.dialogs.RamStatusDialog
 import com.globelink.sysmanager.ui.dialogs.TemperatureDialog
+import com.globelink.sysmanager.ui.dialogs.BatteryDialog
+import com.globelink.sysmanager.ui.dialogs.NetworkDialog
+import com.globelink.sysmanager.ui.dialogs.OneClickDialog
 import com.globelink.sysmanager.ui.theme.GlBackground
 import com.globelink.sysmanager.util.FormatUtil
 import kotlinx.coroutines.delay
@@ -53,6 +59,7 @@ fun MainScreen(viewModel: MainViewModel) {
     var backPressedOnce by remember { mutableStateOf(false) }
 
     BackHandler {
+        if (state.showAppManager) { viewModel.hideAppManager(); return@BackHandler }
         if (backPressedOnce) {
             (context as? android.app.Activity)?.finish()
         } else {
@@ -62,24 +69,19 @@ fun MainScreen(viewModel: MainViewModel) {
     }
 
     LaunchedEffect(backPressedOnce) {
-        if (backPressedOnce) {
-            delay(2000)
-            backPressedOnce = false
-        }
+        if (backPressedOnce) { delay(2000); backPressedOnce = false }
     }
 
-    // Focus requesters for the 6 grid buttons
-    val btn1Focus = remember { FocusRequester() }
-    val btn2Focus = remember { FocusRequester() }
-    val btn3Focus = remember { FocusRequester() }
-    val btn4Focus = remember { FocusRequester() }
-    val btn5Focus = remember { FocusRequester() }
-    val btn6Focus = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        delay(100)
-        btn1Focus.requestFocus()
+    // App Manager full-screen overlay
+    if (state.showAppManager) {
+        val appManagerVm: AppManagerViewModel = viewModel()
+        LaunchedEffect(Unit) { appManagerVm.isRooted = viewModel.isRooted }
+        AppManagerScreen(viewModel = appManagerVm, onClose = { viewModel.hideAppManager() })
+        return
     }
+
+    val btnFocus = remember { Array(10) { FocusRequester() } }
+    LaunchedEffect(Unit) { delay(100); btnFocus[0].requestFocus() }
 
     val ramFormatted = FormatUtil.formatMb(state.ramInfo.usedMb)
     val ramTotal = FormatUtil.formatMb(state.ramInfo.totalMb)
@@ -96,23 +98,24 @@ fun MainScreen(viewModel: MainViewModel) {
                 tempLevel = state.thermalInfo.tempLevel()
             )
 
+            // 2-row × 5-col grid (10 buttons)
             LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier.weight(1f).padding(horizontal = 48.dp, vertical = 32.dp),
+                columns = GridCells.Fixed(5),
+                modifier = Modifier.weight(1f).padding(horizontal = 48.dp, vertical = 24.dp),
                 contentPadding = PaddingValues(0.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // Row 1 — Phase 3
                 item {
                     GlButton(
                         title = "RAM Temizle",
-                        subtitle = state.ramClean.subtitle.ifEmpty { "Arka plan süreçleri kapat" },
+                        subtitle = state.ramClean.subtitle.ifEmpty { "Arka plan kapat" },
                         icon = Icons.Default.Memory,
                         onClick = { viewModel.cleanRam() },
                         state = state.ramClean.state,
-                        focusRequester = btn1Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[0],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
                 item {
@@ -122,9 +125,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.CleaningServices,
                         onClick = { viewModel.cleanCache() },
                         state = state.cacheClean.state,
-                        focusRequester = btn2Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[1],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
                 item {
@@ -134,9 +136,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.RestartAlt,
                         onClick = { viewModel.requestRestart() },
                         state = state.restart.state,
-                        focusRequester = btn3Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[2],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
                 item {
@@ -145,9 +146,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         subtitle = "${(state.ramInfo.usedPercent * 100).toInt()}% kullanımda",
                         icon = Icons.Default.Memory,
                         onClick = { viewModel.showRamStatus() },
-                        focusRequester = btn4Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[3],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
                 item {
@@ -156,9 +156,50 @@ fun MainScreen(viewModel: MainViewModel) {
                         subtitle = tempStr,
                         icon = Icons.Default.Thermostat,
                         onClick = { viewModel.showTemperature() },
-                        focusRequester = btn5Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[4],
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
+                // Row 2 — Phase 4
+                item {
+                    GlButton(
+                        title = "Uygulama Yön.",
+                        subtitle = "Uygulama yönetimi",
+                        icon = Icons.Default.Apps,
+                        onClick = { viewModel.showAppManager() },
+                        focusRequester = btnFocus[5],
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
+                item {
+                    GlButton(
+                        title = "Batarya",
+                        subtitle = if (state.batteryLevel > 0) "%${state.batteryLevel}" else "Güç Yönetimi",
+                        icon = Icons.Default.BatteryChargingFull,
+                        onClick = { viewModel.showBattery() },
+                        focusRequester = btnFocus[6],
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
+                item {
+                    GlButton(
+                        title = "Ağ Araçları",
+                        subtitle = "Ping & istatistik",
+                        icon = Icons.Default.Wifi,
+                        onClick = { viewModel.showNetwork() },
+                        focusRequester = btnFocus[7],
+                        modifier = Modifier.height(110.dp)
+                    )
+                }
+                item {
+                    GlButton(
+                        title = "Tek Tuş Optimize",
+                        subtitle = state.oneClick.subtitle.ifEmpty { "Hepsini temizle" },
+                        icon = Icons.Default.FlashOn,
+                        onClick = { viewModel.startOneClickOptimize() },
+                        state = state.oneClick.state,
+                        focusRequester = btnFocus[8],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
                 item {
@@ -167,9 +208,8 @@ fun MainScreen(viewModel: MainViewModel) {
                         subtitle = "Güç seçenekleri",
                         icon = Icons.Default.PowerSettingsNew,
                         onClick = { viewModel.showPowerMenu() },
-                        focusRequester = btn6Focus,
-                        onFocused = {},
-                        modifier = Modifier.height(120.dp)
+                        focusRequester = btnFocus[9],
+                        modifier = Modifier.height(110.dp)
                     )
                 }
             }
@@ -180,13 +220,11 @@ fun MainScreen(viewModel: MainViewModel) {
                 success = state.progressSuccess
             )
 
-            GlFooter(
-                uptime = uptimeStr,
-                batteryLevel = state.batteryLevel
-            )
+            GlFooter(uptime = uptimeStr, batteryLevel = state.batteryLevel)
         }
 
-        // Dialogs
+        // ─── Dialogs ─────────────────────────────────────────────────────────
+
         if (state.showRestartConfirm) {
             GlConfirmDialog(
                 title = "⚠️ Yeniden Başlat",
@@ -217,20 +255,38 @@ fun MainScreen(viewModel: MainViewModel) {
         }
 
         if (state.showPowerMenu) {
-            PowerMenuDialog(
-                onAction = { action ->
-                    viewModel.hidePowerMenu()
-                    when (action) {
-                        PowerAction.SLEEP -> {
-                            // AccessibilityService handles actual sleep; fallback: just close
-                        }
-                        PowerAction.RESTART -> viewModel.requestRestart()
-                        PowerAction.SHUTDOWN -> {
-                            // Root shutdown; no-op without root
-                        }
-                        PowerAction.CANCEL -> {}
-                    }
+            PowerMenuDialog(onAction = { action ->
+                viewModel.hidePowerMenu()
+                when (action) {
+                    PowerAction.RESTART -> viewModel.requestRestart()
+                    else -> {}
                 }
+            })
+        }
+
+        if (state.showBatteryDialog) {
+            BatteryDialog(
+                batteryInfo = state.batteryInfo,
+                onPowerSaveToggle = { viewModel.togglePowerSave(it) },
+                onOpenSettings = { viewModel.openBatterySettings(); viewModel.hideBattery() },
+                onDismiss = { viewModel.hideBattery() }
+            )
+        }
+
+        if (state.showNetworkDialog) {
+            NetworkDialog(
+                networkInfo = state.networkInfo,
+                pingResult = state.pingResult,
+                isPinging = state.isPinging,
+                onPing = { viewModel.ping(it) },
+                onDismiss = { viewModel.hideNetwork() }
+            )
+        }
+
+        if (state.showOneClickDialog) {
+            OneClickDialog(
+                progress = state.optimizeProgress,
+                onDismiss = { viewModel.hideOneClickDialog() }
             )
         }
     }
