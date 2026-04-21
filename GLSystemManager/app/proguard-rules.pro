@@ -1,0 +1,3 @@
+-keep class com.globelink.sysmanager.** { *; }
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable

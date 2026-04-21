@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GL System Manager</string>
+    <string name="accessibility_service_label">GL Güç Servisi</string>
+    <string name="accessibility_description">Güç menüsüne erişim için gerekli</string>
+
+    <!-- Root status -->
+    <string name="root_status_checking">Kontrol ediliyor…</string>
+    <string name="root_status_rooted">ROOT\'LU</string>
+    <string name="root_status_not_rooted">ROOT\'SUZ</string>
+
+    <!-- Button titles -->
+    <string name="btn_ram_clean">RAM Temizle</string>
+    <string name="btn_cache_clean">Cache Temizle</string>
+    <string name="btn_restart">Yeniden Başlat</string>
+    <string name="btn_ram_status">RAM Durumu</string>
+    <string name="btn_temperature">Sıcaklık</string>
+    <string name="btn_power_menu">Güç Menüsü</string>
+
+    <!-- Button subtitles -->
+    <string name="btn_ram_clean_sub">Arka plan süreçleri kapat</string>
+    <string name="btn_cache_clean_sub">Önbellek temizle</string>
+    <string name="btn_restart_sub">Cihazı yeniden başlat</string>
+    <string name="btn_ram_status_sub">Bellek bilgisi görüntüle</string>
+    <string name="btn_temperature_sub">Termal bilgi</string>
+    <string name="btn_power_menu_sub">Güç seçenekleri</string>
+
+    <!-- Dialog strings -->
+    <string name="dialog_restart_title">Yeniden Başlat</string>
+    <string name="dialog_restart_message">Cihaz yeniden başlayacak. Emin misiniz?</string>
+    <string name="dialog_cancel">İptal</string>
+    <string name="dialog_confirm">Başlat</string>
+    <string name="dialog_confirm_countdown">Başlat (%d)</string>
+    <string name="dialog_close">Kapat</string>
+
+    <!-- RAM Status Dialog -->
+    <string name="dialog_ram_title">RAM Durumu</string>
+    <string name="ram_total">Toplam</string>
+    <string name="ram_used">Kullanılan</string>
+    <string name="ram_free">Boş</string>
+    <string name="ram_top_apps">En çok RAM kullanan uygulamalar</string>
+
+    <!-- Temperature Dialog -->
+    <string name="dialog_temp_title">Sıcaklık</string>
+    <string name="temp_critical_title">Kritik Sıcaklık!</string>
+    <string name="temp_critical_message">Cihaz aşırı ısınıyor (%s°C). Lütfen yoğun uygulamaları kapatın.</string>
+
+    <!-- Power Menu -->
+    <string name="power_menu_title">Güç Seçenekleri</string>
+    <string name="power_sleep">Uyku Modu</string>
+    <string name="power_restart">Yeniden Başlat</string>
+    <string name="power_shutdown">Kapat</string>
+    <string name="power_cancel">İptal</string>
+
+    <!-- Operation results -->
+    <string name="result_ram_freed">%s MB temizlendi</string>
+    <string name="result_cache_freed">%s temizlendi</string>
+    <string name="result_restarting">Yeniden başlatılıyor…</string>
+    <string name="result_operation_failed">İşlem başarısız oldu</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_required_title">Erişilebilirlik Servisi Gerekli</string>
+    <string name="accessibility_required_message">Güç menüsü için Erişilebilirlik Servisi aktif edilmeli.</string>
+    <string name="go_to_settings">Ayarlara Git</string>
+
+    <!-- Exit prompt -->
+    <string name="exit_prompt">Çıkmak için tekrar basın</string>
+
+    <!-- Footer -->
+    <string name="footer_uptime">Çalışma: %s</string>
+    <string name="footer_battery">%d%%</string>
+
+    <!-- Error messages -->
+    <string name="error_permission_denied">İzin reddedildi. Root erişimi gerekli.</string>
+    <string name="error_command_not_found">Komut bulunamadı.</string>
+    <string name="error_read_only">Sistem bölümü salt okunur modda.</string>
+    <string name="error_timeout">İşlem zaman aşımına uğradı (5s).</string>
+    <string name="error_generic">İşlem başarısız oldu.</string>
+    <string name="error_root_required">Root erişimi gerekli.</string>
+</resources>
