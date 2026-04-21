@@ -74,6 +74,10 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+        <service
+            android:name="com.globelink.sysmanager.services.MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
 
         <receiver
             android:name="com.globelink.sysmanager.receivers.BootReceiver"

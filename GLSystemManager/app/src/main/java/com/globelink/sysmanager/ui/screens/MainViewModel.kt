@@ -58,6 +58,8 @@ data class MainUiState(
     val showAccessibilityPrompt: Boolean = false,
     // Phase 4 dialogs
     val showAppManager: Boolean = false,
+    // Phase 5
+    val showDevPanel: Boolean = false,
     val showBatteryDialog: Boolean = false,
     val showNetworkDialog: Boolean = false,
     val showOneClickDialog: Boolean = false,
@@ -210,6 +212,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun hidePowerMenu() { _state.value = _state.value.copy(showPowerMenu = false) }
     fun hideAccessibilityPrompt() { _state.value = _state.value.copy(showAccessibilityPrompt = false) }
+
+    // ─── Phase 5 — Developer Panel trigger ──────────────────────────────────
+
+    private var devUpCount = 0
+    private var devLastUpTime = 0L
+
+    fun onDevTriggerUp() {
+        val now = System.currentTimeMillis()
+        if (now - devLastUpTime > 3000) devUpCount = 0
+        devLastUpTime = now
+        devUpCount++
+        if (devUpCount >= 5) {
+            devUpCount = 0
+            _state.value = _state.value.copy(showDevPanel = true)
+        }
+    }
+
+    fun hideDevPanel() { _state.value = _state.value.copy(showDevPanel = false) }
 
     // ─── Phase 4 ────────────────────────────────────────────────────────────
 

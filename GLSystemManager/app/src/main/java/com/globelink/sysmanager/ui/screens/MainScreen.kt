@@ -35,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.globelink.sysmanager.domain.model.tempLevel
 import com.globelink.sysmanager.ui.components.GlButton
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
 import com.globelink.sysmanager.ui.components.GlFooter
 import com.globelink.sysmanager.ui.components.GlHeader
 import com.globelink.sysmanager.ui.components.GlProgressBar
@@ -72,6 +75,14 @@ fun MainScreen(viewModel: MainViewModel) {
         if (backPressedOnce) { delay(2000); backPressedOnce = false }
     }
 
+    // Dev Panel full-screen overlay (Phase 5)
+    if (state.showDevPanel) {
+        val devVm: DevPanelViewModel = viewModel()
+        LaunchedEffect(Unit) { devVm.isRooted = viewModel.isRooted }
+        DevPanelScreen(viewModel = devVm, onClose = { viewModel.hideDevPanel() })
+        return
+    }
+
     // App Manager full-screen overlay
     if (state.showAppManager) {
         val appManagerVm: AppManagerViewModel = viewModel()
@@ -88,7 +99,18 @@ fun MainScreen(viewModel: MainViewModel) {
     val tempStr = FormatUtil.formatTemp(state.thermalInfo.dominantTemp)
     val uptimeStr = FormatUtil.formatUptime(state.uptimeMs)
 
-    Box(modifier = Modifier.fillMaxSize().background(GlBackground)) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(GlBackground)
+        .onPreviewKeyEvent { event ->
+            if (event.key == Key.DirectionUp &&
+                event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN
+            ) {
+                viewModel.onDevTriggerUp()
+            }
+            false // never consume — let normal navigation work
+        }
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
             GlHeader(
                 rootStatus = state.rootStatus,
