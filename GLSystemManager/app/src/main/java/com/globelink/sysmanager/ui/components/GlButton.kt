@@ -95,7 +95,7 @@ fun GlButton(
         state == GlButtonState.Error ->
             Brush.verticalGradient(listOf(GlDangerDim, GlDangerDim))
         else ->
-            Brush.verticalGradient(listOf(GlSurfaceVariant, Color(0xFF2A2A2A)))
+            Brush.verticalGradient(listOf(Color(0xFF2A2A2A), Color(0xFF222222)))
     }
 
     val borderColor: Color? = when {
@@ -174,7 +174,7 @@ fun GlButton(
                         tint = when (state) {
                             GlButtonState.Success -> GlSuccess
                             GlButtonState.Error -> GlDanger
-                            else -> if (focused) GlTextPrimary else GlTextSecondary
+                            else -> if (focused) GlTextPrimary else Color(0xFFCCCCCC)
                         },
                         modifier = Modifier.size(32.dp)
                     )

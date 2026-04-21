@@ -120,12 +120,12 @@ fun MainScreen(viewModel: MainViewModel) {
                 tempLevel = state.thermalInfo.tempLevel()
             )
 
-            // 2-row × 5-col grid (10 buttons)
+            // 2-row × 5-col grid (10 buttons) — fills all available vertical space
             LazyVerticalGrid(
                 columns = GridCells.Fixed(5),
                 modifier = Modifier.weight(1f).padding(horizontal = 48.dp, vertical = 24.dp),
                 contentPadding = PaddingValues(0.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.SpaceEvenly,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Row 1 — Phase 3
@@ -137,7 +137,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onClick = { viewModel.cleanRam() },
                         state = state.ramClean.state,
                         focusRequester = btnFocus[0],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -148,7 +148,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onClick = { viewModel.cleanCache() },
                         state = state.cacheClean.state,
                         focusRequester = btnFocus[1],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -159,7 +159,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onClick = { viewModel.requestRestart() },
                         state = state.restart.state,
                         focusRequester = btnFocus[2],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -169,7 +169,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.Memory,
                         onClick = { viewModel.showRamStatus() },
                         focusRequester = btnFocus[3],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -179,7 +179,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.Thermostat,
                         onClick = { viewModel.showTemperature() },
                         focusRequester = btnFocus[4],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 // Row 2 — Phase 4
@@ -190,7 +190,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.Apps,
                         onClick = { viewModel.showAppManager() },
                         focusRequester = btnFocus[5],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -200,7 +200,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.BatteryChargingFull,
                         onClick = { viewModel.showBattery() },
                         focusRequester = btnFocus[6],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -210,7 +210,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.Wifi,
                         onClick = { viewModel.showNetwork() },
                         focusRequester = btnFocus[7],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -221,7 +221,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         onClick = { viewModel.startOneClickOptimize() },
                         state = state.oneClick.state,
                         focusRequester = btnFocus[8],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
                 item {
@@ -231,7 +231,7 @@ fun MainScreen(viewModel: MainViewModel) {
                         icon = Icons.Default.PowerSettingsNew,
                         onClick = { viewModel.showPowerMenu() },
                         focusRequester = btnFocus[9],
-                        modifier = Modifier.height(110.dp)
+                        modifier = Modifier.height(130.dp)
                     )
                 }
             }
