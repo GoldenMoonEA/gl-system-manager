@@ -21,8 +21,15 @@ fun GlFooter(
     version: String = "v1.0.0",
     uptime: String,
     batteryLevel: Int,
+    batteryPlugged: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val batteryText = when {
+        batteryLevel >= 95 && batteryPlugged -> "⚡ Adaptör"
+        batteryLevel <= 0 -> "⚡ Adaptör"
+        else -> "🔋 $batteryLevel%"
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -45,7 +52,7 @@ fun GlFooter(
             color = GlTextSecondary
         )
         Text(
-            text = "🔋 $batteryLevel%",
+            text = batteryText,
             fontFamily = InterFamily,
             fontSize = 11.sp,
             color = GlTextSecondary

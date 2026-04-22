@@ -18,6 +18,9 @@ val GlWarningDim = Color(0x1AFFD740)
 val GlDanger = Color(0xFFFF1744)
 val GlDangerDim = Color(0x1AFF1744)
 
+val GlOrange = Color(0xFFFF6D00)
+val GlPurple = Color(0xFF7C4DFF)
+
 val GlTextPrimary = Color(0xFFFFFFFF)
 val GlTextSecondary = Color(0xFF9E9E9E)
 val GlTextDisabled = Color(0xFF424242)

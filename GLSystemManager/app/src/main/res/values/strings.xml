@@ -77,6 +77,50 @@
     <string name="log_empty">Kayıt yok</string>
     <string name="log_count">%1$d / %2$d kayıt</string>
 
+    <!-- Phase 9 — Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_general">Genel</string>
+    <string name="settings_section_notifications">Bildirim &amp; Ses</string>
+    <string name="settings_section_automation">Otomasyon</string>
+    <string name="settings_refresh_interval">Otomatik Yenileme</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_accent_color">Vurgu Rengi</string>
+    <string name="settings_sound">Ses Efektleri</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="settings_float_widget">Float Widget</string>
+    <string name="settings_start_on_boot">Başlangıçta Çalış</string>
+    <string name="settings_log_enabled">İşlem Logu</string>
+    <string name="settings_night_optimize">Gece 03:00 Optimize</string>
+    <string name="settings_key_combos">Tuş Kombinasyonları</string>
+
+    <!-- Phase 10 — Ultimate Features -->
+    <string name="btn_game_mode">Oyun Modu</string>
+    <string name="btn_game_mode_sub">CPU perf. + DND</string>
+    <string name="btn_movie_mode">Film Modu</string>
+    <string name="btn_movie_mode_sub">CPU tasarruf + DND</string>
+    <string name="btn_adblock">AdBlocker</string>
+    <string name="btn_adblock_sub">Hosts engel (root)</string>
+    <string name="btn_log_viewer">Log Geçmişi</string>
+    <string name="btn_settings">Ayarlar</string>
+    <string name="game_mode_active">Oyun Modu Aktif</string>
+    <string name="movie_mode_active">Film Modu Aktif</string>
+    <string name="adblock_enabled">%d domain engellendi</string>
+    <string name="adblock_disabled">AdBlocker devre dışı</string>
+    <string name="key_combo_hint">CH+/CH-: Ekran görüntüsü • Vol+ ×3: RAM temizle</string>
+
+    <!-- System Info -->
+    <string name="btn_system_info">Sistem Bilgisi</string>
+    <string name="btn_system_info_sub">Model, CPU, depolama</string>
+    <string name="dialog_sysinfo_title">Sistem Bilgisi</string>
+    <string name="sysinfo_manufacturer">Üretici</string>
+    <string name="sysinfo_model">Model</string>
+    <string name="sysinfo_android">Android</string>
+    <string name="sysinfo_cpu_abi">CPU Mimarisi</string>
+    <string name="sysinfo_cpu_cores">CPU Çekirdek</string>
+    <string name="sysinfo_storage">Depolama</string>
+    <string name="sysinfo_resolution">Çözünürlük</string>
+    <string name="footer_adapter">⚡ Adaptör</string>
+
     <!-- Error messages -->
     <string name="error_permission_denied">İzin reddedildi. Root erişimi gerekli.</string>
     <string name="error_command_not_found">Komut bulunamadı.</string>

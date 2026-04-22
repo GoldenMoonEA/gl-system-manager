@@ -25,6 +25,7 @@ import com.globelink.sysmanager.ui.theme.GlSurface
 import com.globelink.sysmanager.ui.theme.GlTextPrimary
 import com.globelink.sysmanager.ui.theme.GlTextSecondary
 import com.globelink.sysmanager.ui.theme.InterFamily
+import com.globelink.sysmanager.ui.theme.LocalAccentColor
 
 @Composable
 fun GlProgressBar(
@@ -34,6 +35,7 @@ fun GlProgressBar(
     success: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val accentColor = LocalAccentColor.current
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically(tween(300)) { it },
@@ -50,14 +52,14 @@ fun GlProgressBar(
                 if (progress < 0f) {
                     LinearProgressIndicator(
                         modifier = Modifier.weight(1f).height(4.dp),
-                        color = if (success) GlSuccess else GlBlue,
+                        color = if (success) GlSuccess else accentColor,
                         trackColor = GlSurface
                     )
                 } else {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.weight(1f).height(4.dp),
-                        color = if (success) GlSuccess else GlBlue,
+                        color = if (success) GlSuccess else accentColor,
                         trackColor = GlSurface
                     )
                 }

@@ -48,6 +48,7 @@ fun GlHeader(
     ramTotal: String,
     temperature: String,
     tempLevel: TempLevel,
+    showTemperature: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val tempColor by animateColorAsState(
@@ -132,24 +133,26 @@ fun GlHeader(
                 fontSize = 13.sp,
                 color = GlTextSecondary
             )
-            Spacer(modifier = Modifier.width(16.dp))
-            Icon(
-                imageVector = Icons.Default.Thermostat,
-                contentDescription = "Temp",
-                tint = tempColor,
-                modifier = Modifier
-                    .width(16.dp)
-                    .height(16.dp)
-                    .alpha(blinkAlpha)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = temperature,
-                fontFamily = InterFamily,
-                fontSize = 13.sp,
-                color = tempColor,
-                modifier = Modifier.alpha(blinkAlpha)
-            )
+            if (showTemperature) {
+                Spacer(modifier = Modifier.width(16.dp))
+                Icon(
+                    imageVector = Icons.Default.Thermostat,
+                    contentDescription = "Temp",
+                    tint = tempColor,
+                    modifier = Modifier
+                        .width(16.dp)
+                        .height(16.dp)
+                        .alpha(blinkAlpha)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = temperature,
+                    fontFamily = InterFamily,
+                    fontSize = 13.sp,
+                    color = tempColor,
+                    modifier = Modifier.alpha(blinkAlpha)
+                )
+            }
         }
     }
 }

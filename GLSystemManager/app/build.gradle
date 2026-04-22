@@ -16,12 +16,22 @@ android {
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        release {
+            storeFile file("../../gl-system-manager.jks")
+            storePassword "11223344qq@@"
+            keyAlias "gl-sysmanager"
+            keyPassword "11223344qq@@"
+        }
+    }
+
     buildTypes {
         debug {
             debuggable true
             minifyEnabled false
         }
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

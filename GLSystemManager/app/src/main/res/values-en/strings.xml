@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GL System Manager</string>
+    <string name="accessibility_service_label">GL Power Service</string>
+    <string name="accessibility_description">Required to access the power menu</string>
+
+    <!-- Root status -->
+    <string name="root_status_checking">Checking…</string>
+    <string name="root_status_rooted">ROOTED</string>
+    <string name="root_status_not_rooted">NO ROOT</string>
+
+    <!-- Button titles -->
+    <string name="btn_ram_clean">Clean RAM</string>
+    <string name="btn_cache_clean">Clean Cache</string>
+    <string name="btn_restart">Restart</string>
+    <string name="btn_ram_status">RAM Status</string>
+    <string name="btn_temperature">Temperature</string>
+    <string name="btn_power_menu">Power Menu</string>
+
+    <!-- Button subtitles -->
+    <string name="btn_ram_clean_sub">Kill background processes</string>
+    <string name="btn_cache_clean_sub">Clear app cache</string>
+    <string name="btn_restart_sub">Reboot the device</string>
+    <string name="btn_ram_status_sub">View memory info</string>
+    <string name="btn_temperature_sub">Thermal information</string>
+    <string name="btn_power_menu_sub">Power options</string>
+
+    <!-- Dialog strings -->
+    <string name="dialog_restart_title">Restart</string>
+    <string name="dialog_restart_message">The device will restart. Are you sure?</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_confirm">Confirm</string>
+    <string name="dialog_confirm_countdown">Confirm (%d)</string>
+    <string name="dialog_close">Close</string>
+
+    <!-- RAM Status Dialog -->
+    <string name="dialog_ram_title">RAM Status</string>
+    <string name="ram_total">Total</string>
+    <string name="ram_used">Used</string>
+    <string name="ram_free">Free</string>
+    <string name="ram_top_apps">Top RAM-consuming apps</string>
+
+    <!-- Temperature Dialog -->
+    <string name="dialog_temp_title">Temperature</string>
+    <string name="temp_critical_title">Critical Temperature!</string>
+    <string name="temp_critical_message">Device is overheating (%s°C). Please close intensive apps.</string>
+
+    <!-- Power Menu -->
+    <string name="power_menu_title">Power Options</string>
+    <string name="power_sleep">Sleep Mode</string>
+    <string name="power_restart">Restart</string>
+    <string name="power_shutdown">Shut Down</string>
+    <string name="power_cancel">Cancel</string>
+
+    <!-- Operation results -->
+    <string name="result_ram_freed">%s MB freed</string>
+    <string name="result_cache_freed">%s cleared</string>
+    <string name="result_restarting">Restarting…</string>
+    <string name="result_operation_failed">Operation failed</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_required_title">Accessibility Service Required</string>
+    <string name="accessibility_required_message">Accessibility Service must be enabled for the power menu.</string>
+    <string name="go_to_settings">Go to Settings</string>
+
+    <!-- Exit prompt -->
+    <string name="exit_prompt">Press again to exit</string>
+
+    <!-- Footer -->
+    <string name="footer_uptime">Uptime: %s</string>
+    <string name="footer_battery">%d%%</string>
+
+    <!-- Log Viewer (Phase 7) -->
+    <string name="log_viewer_title">Action History</string>
+    <string name="log_filter_all">All</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_empty">No records</string>
+    <string name="log_count">%1$d / %2$d records</string>
+
+    <!-- Phase 9 — Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_notifications">Notifications &amp; Sound</string>
+    <string name="settings_section_automation">Automation</string>
+    <string name="settings_refresh_interval">Auto Refresh</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_accent_color">Accent Color</string>
+    <string name="settings_sound">Sound Effects</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_float_widget">Float Widget</string>
+    <string name="settings_start_on_boot">Start on Boot</string>
+    <string name="settings_log_enabled">Action Log</string>
+    <string name="settings_night_optimize">03:00 Night Optimize</string>
+    <string name="settings_key_combos">Key Combinations</string>
+
+    <!-- Phase 10 — Ultimate Features -->
+    <string name="btn_game_mode">Game Mode</string>
+    <string name="btn_game_mode_sub">CPU perf. + DND</string>
+    <string name="btn_movie_mode">Movie Mode</string>
+    <string name="btn_movie_mode_sub">CPU save + DND</string>
+    <string name="btn_adblock">AdBlocker</string>
+    <string name="btn_adblock_sub">Hosts block (root)</string>
+    <string name="btn_log_viewer">Log History</string>
+    <string name="btn_settings">Settings</string>
+    <string name="game_mode_active">Game Mode Active</string>
+    <string name="movie_mode_active">Movie Mode Active</string>
+    <string name="adblock_enabled">%d domains blocked</string>
+    <string name="adblock_disabled">AdBlocker disabled</string>
+    <string name="key_combo_hint">CH+/CH-: Screenshot • Vol+ ×3: Clean RAM</string>
+
+    <!-- System Info -->
+    <string name="btn_system_info">System Info</string>
+    <string name="btn_system_info_sub">Model, CPU, storage</string>
+    <string name="dialog_sysinfo_title">System Info</string>
+    <string name="sysinfo_manufacturer">Manufacturer</string>
+    <string name="sysinfo_model">Model</string>
+    <string name="sysinfo_android">Android</string>
+    <string name="sysinfo_cpu_abi">CPU Architecture</string>
+    <string name="sysinfo_cpu_cores">CPU Cores</string>
+    <string name="sysinfo_storage">Storage</string>
+    <string name="sysinfo_resolution">Resolution</string>
+    <string name="footer_adapter">⚡ Adapter</string>
+
+    <!-- Error messages -->
+    <string name="error_permission_denied">Permission denied. Root access required.</string>
+    <string name="error_command_not_found">Command not found.</string>
+    <string name="error_read_only">System partition is read-only.</string>
+    <string name="error_timeout">Operation timed out (5s).</string>
+    <string name="error_generic">Operation failed.</string>
+    <string name="error_root_required">Root access required.</string>
+</resources>

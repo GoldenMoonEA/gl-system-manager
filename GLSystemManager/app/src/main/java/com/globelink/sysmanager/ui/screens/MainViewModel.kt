@@ -1,19 +1,24 @@
 package com.globelink.sysmanager.ui.screens
 
 import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.globelink.sysmanager.GlApplication
 import com.globelink.sysmanager.data.local.ActionType
+import com.globelink.sysmanager.data.repository.AdBlockResult
+import com.globelink.sysmanager.data.repository.AdBlockerRepository
 import com.globelink.sysmanager.data.repository.BatteryRepository
 import com.globelink.sysmanager.data.repository.NetworkRepository
+import com.globelink.sysmanager.data.repository.SettingsRepository
 import com.globelink.sysmanager.data.repository.SystemRepository
 import com.globelink.sysmanager.data.root.RootExecutor
 import com.globelink.sysmanager.data.root.isSuccess
 import com.globelink.sysmanager.data.system.SystemInfoReader
 import com.globelink.sysmanager.domain.model.AppProcessInfo
 import com.globelink.sysmanager.domain.model.BatteryInfo
+import com.globelink.sysmanager.domain.model.DeviceInfo
 import com.globelink.sysmanager.domain.model.NetworkInfo
 import com.globelink.sysmanager.domain.model.OptimizeReport
 import com.globelink.sysmanager.domain.model.PingResult
@@ -46,11 +51,18 @@ data class MainUiState(
     val ramInfo: RamInfo = RamInfo(0, 0, false),
     val thermalInfo: ThermalInfo = ThermalInfo(emptyMap(), 0f, 0f),
     val batteryLevel: Int = 0,
+    val batteryPlugged: Boolean = false,
     val uptimeMs: Long = 0L,
     val ramClean: ButtonUiState = ButtonUiState(),
     val cacheClean: ButtonUiState = ButtonUiState(),
     val restart: ButtonUiState = ButtonUiState(),
     val oneClick: ButtonUiState = ButtonUiState(),
+    val gameMode: ButtonUiState = ButtonUiState(),
+    val movieMode: ButtonUiState = ButtonUiState(),
+    val adBlocker: ButtonUiState = ButtonUiState(),
+    val gameModeActive: Boolean = false,
+    val movieModeActive: Boolean = false,
+    val adBlockerActive: Boolean = false,
     val topProcesses: List<AppProcessInfo> = emptyList(),
     val thermalHistory: List<Float> = emptyList(),
     // Phase 3 dialogs
@@ -68,9 +80,14 @@ data class MainUiState(
     val showOneClickDialog: Boolean = false,
     val batteryInfo: BatteryInfo = BatteryInfo(false, 0, 0, 0, 0, 0f, false, false, 0),
     val networkInfo: NetworkInfo = NetworkInfo(false, false, false, emptyList(), 0, "", "", "", 0L, 0L),
+    val showSystemInfoDialog: Boolean = false,
+    val deviceInfo: DeviceInfo = DeviceInfo(),
     val pingResult: PingResult? = null,
     val isPinging: Boolean = false,
     val optimizeProgress: OptimizeProgress = OptimizeProgress(),
+    // Phase 9 & 10
+    val showSettings: Boolean = false,
+    val showLogViewer: Boolean = false,
     // Progress bar
     val progressVisible: Boolean = false,
     val progressMessage: String = "",
@@ -80,15 +97,19 @@ data class MainUiState(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val context: Context = app.applicationContext
-    private val rootExecutor = RootExecutor()
+    val rootExecutor = RootExecutor()
     private val systemInfoReader = SystemInfoReader(context)
     private val repository = SystemRepository(context, rootExecutor, systemInfoReader)
     private val batteryRepository = BatteryRepository(context, rootExecutor)
     private val networkRepository = NetworkRepository(context)
     private val rootDetector = RootDetector(context)
+    private val adBlockerRepository = AdBlockerRepository(context, rootExecutor)
+    private val settingsRepo = SettingsRepository(context)
 
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
+
+    private val refreshIntervalMs = MutableStateFlow(2000L)
 
     var isRooted = false
         private set
@@ -97,9 +118,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val thermalBuffer = ArrayDeque<Float>(60)
 
+    private val _adBlockerEnabled = MutableStateFlow(false)
+
     init {
         detectRoot()
         startDataRefresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            _adBlockerEnabled.value = adBlockerRepository.isEnabled()
+            _state.value = _state.value.copy(adBlockerActive = _adBlockerEnabled.value)
+        }
+        viewModelScope.launch {
+            settingsRepo.settings.collect { s ->
+                refreshIntervalMs.value = s.autoRefreshIntervalSec * 1000L
+            }
+        }
     }
 
     private fun detectRoot() {
@@ -117,7 +149,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             while (true) {
                 refreshData()
-                delay(2000)
+                delay(refreshIntervalMs.value)
             }
         }
     }
@@ -127,6 +159,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val ram = repository.getRamInfo()
             val thermal = repository.getThermalInfo()
             val battery = repository.getBatteryLevel()
+            val batteryPlugged = repository.getBatteryPlugged()
             val uptime = repository.getUptimeMs()
             val processes = repository.getRunningProcesses()
             val temp = thermal.dominantTemp
@@ -134,6 +167,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             thermalBuffer.addLast(temp)
             _state.value = _state.value.copy(
                 ramInfo = ram, thermalInfo = thermal, batteryLevel = battery,
+                batteryPlugged = batteryPlugged,
                 uptimeMs = uptime, topProcesses = processes, thermalHistory = thermalBuffer.toList()
             )
             if (thermal.tempLevel() == TempLevel.CRITICAL) Timber.w("CRITICAL TEMP: ${temp}°C")
@@ -288,22 +322,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 optimizeProgress = OptimizeProgress(0, 4, "Başlatılıyor…")
             )
 
-            // Step 1: RAM clean
             _state.value = _state.value.copy(optimizeProgress = OptimizeProgress(1, 4, "RAM temizleniyor…"))
             val ramBefore = repository.getRamInfo()
-            val ramResult = repository.cleanRam(isRooted)
+            repository.cleanRam(isRooted)
             val ramAfter = repository.getRamInfo()
             val ramFreed = maxOf(0L, ramAfter.availMb - ramBefore.availMb)
 
-            // Step 2: Cache clean
             _state.value = _state.value.copy(optimizeProgress = OptimizeProgress(2, 4, "Cache temizleniyor…"))
             val cacheResult = repository.cleanCache(isRooted)
 
-            // Step 3: Kill background apps
             _state.value = _state.value.copy(optimizeProgress = OptimizeProgress(3, 4, "Arka plan uygulamaları kapatılıyor…"))
             val appsKilled = killBackgroundApps()
 
-            // Step 4: Fstrim (root only)
             _state.value = _state.value.copy(optimizeProgress = OptimizeProgress(4, 4, "Dosya sistemi optimize ediliyor…"))
             var fstrimDone = false
             if (isRooted) {
@@ -340,7 +370,210 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(showOneClickDialog = false, oneClick = ButtonUiState())
     }
 
-    private suspend fun killBackgroundApps(): Int = withContext(Dispatchers.IO) {
+    // ─── Phase 9 ────────────────────────────────────────────────────────────
+
+    fun showSettings() { _state.value = _state.value.copy(showSettings = true) }
+    fun hideSettings() { _state.value = _state.value.copy(showSettings = false) }
+
+    fun showLogViewer() { _state.value = _state.value.copy(showLogViewer = true) }
+    fun hideLogViewer() { _state.value = _state.value.copy(showLogViewer = false) }
+
+    fun showSystemInfo() {
+        viewModelScope.launch {
+            val info = systemInfoReader.getDeviceInfo()
+            _state.value = _state.value.copy(
+                showSystemInfoDialog = true,
+                deviceInfo = info.copy(isRooted = isRooted)
+            )
+        }
+    }
+    fun hideSystemInfo() { _state.value = _state.value.copy(showSystemInfoDialog = false) }
+
+    // ─── Phase 10: Game Mode ─────────────────────────────────────────────────
+
+    fun toggleGameMode() {
+        if (_state.value.gameModeActive) {
+            disableGameMode()
+        } else {
+            enableGameMode()
+        }
+    }
+
+    private fun enableGameMode() {
+        if (_state.value.gameMode.state == GlButtonState.Loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(
+                gameMode = ButtonUiState(GlButtonState.Loading),
+                progressVisible = true, progressMessage = "Oyun Modu aktifleştiriliyor…", progressSuccess = false
+            )
+            killBackgroundApps()
+            if (isRooted) setCpuGovernor("performance")
+            setDndMode(true)
+            actionLogger.logSuccess(ActionType.GAME_MODE, "Oyun Modu aktif (CPU: performance)", isRooted)
+            _state.value = _state.value.copy(
+                gameModeActive = true,
+                movieModeActive = false,
+                gameMode = ButtonUiState(GlButtonState.Success, "Oyun Modu Aktif"),
+                movieMode = ButtonUiState(),
+                progressVisible = true, progressMessage = "Oyun Modu aktif!", progressSuccess = true
+            )
+            delay(2000)
+            _state.value = _state.value.copy(progressVisible = false)
+        }
+    }
+
+    private fun disableGameMode() {
+        viewModelScope.launch {
+            if (isRooted) setCpuGovernor("ondemand")
+            setDndMode(false)
+            actionLogger.logSuccess(ActionType.GAME_MODE, "Oyun Modu kapatıldı", isRooted)
+            _state.value = _state.value.copy(
+                gameModeActive = false,
+                gameMode = ButtonUiState(),
+                progressVisible = true, progressMessage = "Oyun Modu kapatıldı", progressSuccess = true
+            )
+            delay(1500)
+            _state.value = _state.value.copy(progressVisible = false)
+        }
+    }
+
+    // ─── Phase 10: Movie Mode ────────────────────────────────────────────────
+
+    fun toggleMovieMode() {
+        if (_state.value.movieModeActive) {
+            disableMovieMode()
+        } else {
+            enableMovieMode()
+        }
+    }
+
+    private fun enableMovieMode() {
+        if (_state.value.movieMode.state == GlButtonState.Loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(
+                movieMode = ButtonUiState(GlButtonState.Loading),
+                progressVisible = true, progressMessage = "Film Modu aktifleştiriliyor…", progressSuccess = false
+            )
+            killBackgroundApps()
+            if (isRooted) setCpuGovernor("powersave")
+            setDndMode(true)
+            actionLogger.logSuccess(ActionType.MOVIE_MODE, "Film Modu aktif (CPU: powersave)", isRooted)
+            _state.value = _state.value.copy(
+                movieModeActive = true,
+                gameModeActive = false,
+                movieMode = ButtonUiState(GlButtonState.Success, "Film Modu Aktif"),
+                gameMode = ButtonUiState(),
+                progressVisible = true, progressMessage = "Film Modu aktif!", progressSuccess = true
+            )
+            delay(2000)
+            _state.value = _state.value.copy(progressVisible = false)
+        }
+    }
+
+    private fun disableMovieMode() {
+        viewModelScope.launch {
+            if (isRooted) setCpuGovernor("ondemand")
+            setDndMode(false)
+            actionLogger.logSuccess(ActionType.MOVIE_MODE, "Film Modu kapatıldı", isRooted)
+            _state.value = _state.value.copy(
+                movieModeActive = false,
+                movieMode = ButtonUiState(),
+                progressVisible = true, progressMessage = "Film Modu kapatıldı", progressSuccess = true
+            )
+            delay(1500)
+            _state.value = _state.value.copy(progressVisible = false)
+        }
+    }
+
+    // ─── Phase 10: AdBlocker ─────────────────────────────────────────────────
+
+    fun toggleAdBlocker() {
+        if (_state.value.adBlocker.state == GlButtonState.Loading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(
+                adBlocker = ButtonUiState(GlButtonState.Loading),
+                progressVisible = true,
+                progressMessage = if (_state.value.adBlockerActive) "AdBlocker kapatılıyor…"
+                else "AdBlocker etkinleştiriliyor…",
+                progressSuccess = false
+            )
+            if (_state.value.adBlockerActive) {
+                val result = adBlockerRepository.disable()
+                val success = result is AdBlockResult.Success
+                val msg = if (success) "AdBlocker devre dışı" else (result as AdBlockResult.Failure).error
+                actionLogger.logSuccess(ActionType.ADBLOCK, "Devre dışı bırakıldı", isRooted)
+                _state.value = _state.value.copy(
+                    adBlockerActive = false,
+                    adBlocker = if (success) ButtonUiState(GlButtonState.Success, "AdBlocker Kapalı")
+                    else ButtonUiState(GlButtonState.Error, translateError(msg)),
+                    progressMessage = msg, progressSuccess = success
+                )
+            } else {
+                val result = adBlockerRepository.enable()
+                when (result) {
+                    is AdBlockResult.Success -> {
+                        actionLogger.logSuccess(
+                            ActionType.ADBLOCK,
+                            "${result.blockedCount} domain engellendi",
+                            isRooted
+                        )
+                        _state.value = _state.value.copy(
+                            adBlockerActive = true,
+                            adBlocker = ButtonUiState(GlButtonState.Success, "${result.blockedCount} domain engellendi"),
+                            progressMessage = "${result.blockedCount} domain engellendi",
+                            progressSuccess = true
+                        )
+                    }
+                    is AdBlockResult.Failure -> {
+                        actionLogger.logFailure(ActionType.ADBLOCK, result.error, isRooted)
+                        _state.value = _state.value.copy(
+                            adBlockerActive = false,
+                            adBlocker = ButtonUiState(GlButtonState.Error, translateError(result.error)),
+                            progressMessage = translateError(result.error),
+                            progressSuccess = false
+                        )
+                    }
+                }
+            }
+            delay(2500)
+            _state.value = _state.value.copy(adBlocker = ButtonUiState(), progressVisible = false)
+        }
+    }
+
+    // ─── Phase 10: Key combo callback (from AccessibilityService) ────────────
+
+    fun onKeyComboRamClean() {
+        actionLogger.logSuccess(ActionType.KEY_COMBO, "Vol+ ×3 → RAM Temizle", isRooted)
+        cleanRam()
+    }
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    private suspend fun setCpuGovernor(governor: String) {
+        val cpuCount = Runtime.getRuntime().availableProcessors()
+        for (i in 0 until cpuCount) {
+            rootExecutor.executeAsync(
+                "echo $governor > /sys/devices/system/cpu/cpu$i/cpufreq/scaling_governor 2>/dev/null || true"
+            )
+        }
+        Timber.d("CPU governor → $governor for $cpuCount cores")
+    }
+
+    private fun setDndMode(enabled: Boolean) {
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (nm.isNotificationPolicyAccessGranted) {
+                nm.setInterruptionFilter(
+                    if (enabled) NotificationManager.INTERRUPTION_FILTER_NONE
+                    else NotificationManager.INTERRUPTION_FILTER_ALL
+                )
+            }
+        } catch (e: Exception) {
+            Timber.e(e, "DND mode set failed")
+        }
+    }
+
+    suspend fun killBackgroundApps(): Int = withContext(Dispatchers.IO) {
         try {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
             val processes = am.runningAppProcesses ?: return@withContext 0
@@ -360,6 +593,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         rawError.contains("not found", ignoreCase = true) -> "Komut bulunamadı."
         rawError.contains("Read-only", ignoreCase = true) -> "Sistem bölümü salt okunur."
         rawError.contains("timeout", ignoreCase = true) -> "İşlem zaman aşımına uğradı."
+        rawError.contains("Root erişimi", ignoreCase = false) -> rawError
+        rawError.contains("İndirme", ignoreCase = false) -> rawError
         rawError.isNotEmpty() -> "İşlem başarısız oldu."
         else -> "Root erişimi gerekli."
     }

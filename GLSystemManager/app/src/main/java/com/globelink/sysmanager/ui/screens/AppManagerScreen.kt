@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -151,6 +152,7 @@ fun AppManagerScreen(
                 }
             } else {
                 val listState = rememberLazyListState()
+                val ownPackageName = LocalContext.current.packageName
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f),
@@ -160,6 +162,7 @@ fun AppManagerScreen(
                         AppRow(
                             app = app,
                             isRooted = viewModel.isRooted,
+                            ownPackageName = ownPackageName,
                             onForceStop = { viewModel.forceStop(app) },
                             onClearData = { viewModel.clearData(app) },
                             onUninstall = { viewModel.uninstall(app) },
@@ -194,15 +197,21 @@ fun AppManagerScreen(
     }
 }
 
+private val GlAmber = Color(0xFFFF6D00)
+
 @Composable
 private fun AppRow(
     app: AppInfo,
     isRooted: Boolean,
+    ownPackageName: String,
     onForceStop: () -> Unit,
     onClearData: () -> Unit,
     onUninstall: () -> Unit,
     onToggleEnable: () -> Unit
 ) {
+    val isSelf = app.packageName == ownPackageName
+    val toggleEnabled = isRooted && !isSelf
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -232,25 +241,33 @@ private fun AppRow(
             if (!app.isSystem) {
                 SmallActionButton(label = "Kaldır", color = GlDanger, onClick = onUninstall)
             }
-            if (app.isSystem && isRooted) {
-                SmallActionButton(
-                    label = if (app.isEnabled) "Kapat" else "Aç",
-                    color = if (app.isEnabled) GlDanger else GlSuccess,
-                    onClick = onToggleEnable
-                )
-            }
+            SmallActionButton(
+                label = if (app.isEnabled) "Devre Dışı" else "Etkinleştir",
+                color = if (app.isEnabled) GlAmber else GlSuccess,
+                enabled = toggleEnabled,
+                onClick = if (isSelf) ({}) else onToggleEnable
+            )
         }
     }
 }
 
 @Composable
-private fun SmallActionButton(label: String, color: Color, onClick: () -> Unit) {
+private fun SmallActionButton(
+    label: String,
+    color: Color,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
     var focused by remember { mutableStateOf(false) }
+    val effectiveColor = if (enabled) color else GlTextSecondary
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(if (focused) color.copy(alpha = 0.25f) else color.copy(alpha = 0.1f))
-            .border(1.dp, if (focused) color else Color.Transparent, RoundedCornerShape(6.dp))
+            .background(
+                if (focused && enabled) effectiveColor.copy(alpha = 0.25f)
+                else effectiveColor.copy(alpha = 0.1f)
+            )
+            .border(1.dp, if (focused && enabled) effectiveColor else Color.Transparent, RoundedCornerShape(6.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
@@ -261,7 +278,7 @@ private fun SmallActionButton(label: String, color: Color, onClick: () -> Unit) 
             },
         contentAlignment = Alignment.Center
     ) {
-        Text(text = label, fontFamily = InterFamily, fontSize = 12.sp, color = color)
+        Text(text = label, fontFamily = InterFamily, fontSize = 12.sp, color = effectiveColor)
     }
 }
 

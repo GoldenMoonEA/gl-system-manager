@@ -3,6 +3,7 @@ package com.globelink.sysmanager.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -24,6 +25,8 @@ val InterFamily = FontFamily(
 val JetBrainsMonoFamily = FontFamily(
     Font(R.font.jetbrains_mono_regular, FontWeight.Normal)
 )
+
+val LocalAccentColor = compositionLocalOf { GlBlue }
 
 private val GlColorScheme = darkColorScheme(
     primary = GlBlue,

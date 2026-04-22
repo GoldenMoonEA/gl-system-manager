@@ -29,7 +29,11 @@ enum class ActionType(val displayName: String) {
     BUILD_PROP("Build.prop"),
     MONITOR_START("İzleme Başlat"),
     MONITOR_STOP("İzleme Durdur"),
-    SYSTEM_INFO("Sistem Bilgisi")
+    SYSTEM_INFO("Sistem Bilgisi"),
+    GAME_MODE("Oyun Modu"),
+    MOVIE_MODE("Film Modu"),
+    ADBLOCK("AdBlocker"),
+    KEY_COMBO("Tuş Kombinasyonu")
 }
 
 enum class ActionResult(val displayName: String) {

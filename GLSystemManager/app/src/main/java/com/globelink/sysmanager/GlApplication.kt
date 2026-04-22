@@ -4,13 +4,28 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.os.StrictMode
+import android.content.res.Configuration
+import com.globelink.sysmanager.util.GlStrings
+import com.globelink.sysmanager.util.LocaleHelper
+import java.util.Locale
 import com.globelink.sysmanager.data.local.GlDatabase
 import com.globelink.sysmanager.services.MonitorService
 import com.globelink.sysmanager.util.ActionLogger
 import timber.log.Timber
 
 class GlApplication : Application() {
+
+    override fun attachBaseContext(base: Context) {
+        val lang = base.getSharedPreferences("gl_prefs", Context.MODE_PRIVATE)
+            .getString("language", "tr") ?: "tr"
+        android.util.Log.e("GL_LOCALE", "App attachBaseContext lang=$lang")
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration()
+        config.setLocale(locale)
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
+
 
     lateinit var actionLogger: ActionLogger
         private set
@@ -22,32 +37,16 @@ class GlApplication : Application() {
 
         if (isDebug) {
             Timber.plant(Timber.DebugTree())
-            installStrictMode()
         } else {
             Timber.plant(ReleaseTree())
         }
+
+        GlStrings.setLang(LocaleHelper.read(this))
 
         val db = GlDatabase.getInstance(this)
         actionLogger = ActionLogger(db.actionLogDao())
 
         createNotificationChannels()
-    }
-
-    private fun installStrictMode() {
-        StrictMode.setThreadPolicy(
-            StrictMode.ThreadPolicy.Builder()
-                .detectAll()
-                .penaltyLog()
-                .build()
-        )
-        StrictMode.setVmPolicy(
-            StrictMode.VmPolicy.Builder()
-                .detectLeakedSqlLiteObjects()
-                .detectLeakedClosableObjects()
-                .detectActivityLeaks()
-                .penaltyLog()
-                .build()
-        )
     }
 
     private fun createNotificationChannels() {

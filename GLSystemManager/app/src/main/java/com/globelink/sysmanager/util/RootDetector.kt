@@ -2,22 +2,36 @@ package com.globelink.sysmanager.util
 
 import android.content.Context
 import android.content.pm.PackageManager
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import timber.log.Timber
 import java.io.File
 
 class RootDetector(private val context: Context) {
 
-    fun isRooted(): Boolean {
-        val result = checkSuBinary()
-            || checkSuWhich()
-            || checkMagiskApp()
-            || checkSuperSUApp()
-            || checkBuildTags()
-            || checkDangerousProps()
-            || checkRWPaths()
-            || canExecuteSuCommand()
-        Timber.d("Root detection result: $result")
-        return result
+    suspend fun isRooted(): Boolean = coroutineScope {
+        val dSuBinary      = async { checkSuBinary() }
+        val dSuWhich       = async { checkSuWhich() }
+        val dMagisk        = async { checkMagiskApp() }
+        val dSuperSU       = async { checkSuperSUApp() }
+        val dCanExec       = async { canExecuteSuCommand() }
+        // ADB-root indicators — run in parallel but do NOT count as real root
+        val dBuildTags     = async { checkBuildTags() }
+        val dDangerousProps = async { checkDangerousProps() }
+        val dRwPaths       = async { checkRWPaths() }
+
+        val suBinary  = dSuBinary.await()
+        val suWhich   = dSuWhich.await()
+        val magisk    = dMagisk.await()
+        val superSU   = dSuperSU.await()
+        val canExec   = dCanExec.await()
+        dBuildTags.await()
+        dDangerousProps.await()
+        dRwPaths.await()
+
+        val result = suBinary || suWhich || magisk || superSU || canExec
+        Timber.d("Root detection result: $result (su=$suBinary, which=$suWhich, magisk=$magisk, supersu=$superSU, exec=$canExec)")
+        result
     }
 
     private fun checkSuBinary(): Boolean {

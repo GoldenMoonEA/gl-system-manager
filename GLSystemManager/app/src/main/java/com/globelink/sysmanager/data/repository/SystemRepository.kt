@@ -30,6 +30,8 @@ class SystemRepository(
 
     fun getBatteryLevel(): Int = systemInfoReader.getBatteryLevel()
 
+    fun getBatteryPlugged(): Boolean = systemInfoReader.getBatteryPlugged()
+
     fun getUptimeMs(): Long = systemInfoReader.getUptimeMs()
 
     fun getRunningProcesses(): List<AppProcessInfo> = systemInfoReader.getRunningProcesses()

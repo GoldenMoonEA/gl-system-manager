@@ -45,15 +45,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.globelink.sysmanager.ui.theme.GlBlue
-import com.globelink.sysmanager.ui.theme.GlBlueDark
 import com.globelink.sysmanager.ui.theme.GlDanger
 import com.globelink.sysmanager.ui.theme.GlDangerDim
 import com.globelink.sysmanager.ui.theme.GlSuccess
 import com.globelink.sysmanager.ui.theme.GlSuccessDim
-import com.globelink.sysmanager.ui.theme.GlSurfaceVariant
 import com.globelink.sysmanager.ui.theme.GlTextPrimary
 import com.globelink.sysmanager.ui.theme.GlTextSecondary
 import com.globelink.sysmanager.ui.theme.InterFamily
+import com.globelink.sysmanager.ui.theme.LocalAccentColor
 import com.globelink.sysmanager.ui.theme.MontserratFamily
 
 enum class GlButtonState { Normal, Loading, Success, Error }
@@ -71,6 +70,8 @@ fun GlButton(
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
+    val themeAccent = LocalAccentColor.current
+    val effectiveAccent = if (accentColor == GlBlue) themeAccent else accentColor
 
     val scale by animateFloatAsState(
         targetValue = when {
@@ -89,7 +90,7 @@ fun GlButton(
 
     val bgBrush = when {
         focused && state == GlButtonState.Normal ->
-            Brush.verticalGradient(listOf(Color(0xFF1A237E), Color(0xFF283593)))
+            Brush.verticalGradient(listOf(effectiveAccent.copy(alpha = 0.28f), effectiveAccent.copy(alpha = 0.16f)))
         state == GlButtonState.Success ->
             Brush.verticalGradient(listOf(GlSuccessDim, GlSuccessDim))
         state == GlButtonState.Error ->
@@ -99,22 +100,11 @@ fun GlButton(
     }
 
     val borderColor: Color? = when {
-        focused && state == GlButtonState.Normal -> GlBlue
+        focused && state == GlButtonState.Normal -> effectiveAccent
         state == GlButtonState.Success -> GlSuccess
         state == GlButtonState.Error -> GlDanger
         else -> null
     }
-
-    val iconColor by animateColorAsState(
-        targetValue = when {
-            focused || state == GlButtonState.Normal -> GlTextSecondary
-            state == GlButtonState.Success -> GlSuccess
-            state == GlButtonState.Error -> GlDanger
-            else -> GlTextSecondary
-        },
-        animationSpec = tween(150),
-        label = "iconColor"
-    )
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -132,8 +122,8 @@ fun GlButton(
             .shadow(
                 elevation = elevation.dp,
                 shape = RoundedCornerShape(12.dp),
-                ambientColor = accentColor.copy(alpha = 0.4f),
-                spotColor = accentColor.copy(alpha = 0.6f)
+                ambientColor = effectiveAccent.copy(alpha = 0.4f),
+                spotColor = effectiveAccent.copy(alpha = 0.6f)
             )
             .focusRequester(focusRequester)
             .onFocusChanged { focusState ->
@@ -176,7 +166,7 @@ fun GlButton(
                             GlButtonState.Error -> GlDanger
                             else -> if (focused) GlTextPrimary else Color(0xFFCCCCCC)
                         },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(36.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
